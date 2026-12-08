@@ -1,4 +1,3 @@
-
 name: LUMI AI APK Builder
 
 on:
@@ -41,6 +40,20 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           chmod +x "$WRAPPER"
 
+      - name: Fix missing dp imports
+        run: |
+          for FILE in \
+            "$PROJECT_DIR/app/src/main/java/com/lumi/ai/ui/CodingScreen.kt" \
+            "$PROJECT_DIR/app/src/main/java/com/lumi/ai/ui/FilesApps.kt"
+          do
+            if [ -f "$FILE" ]; then
+              grep -q '^import androidx.compose.ui.unit.dp$' "$FILE" || \
+              sed -i '/^package /a import androidx.compose.ui.unit.dp' "$FILE"
+            else
+              echo "WARNING: File not found: $FILE"
+            fi
+          done
+
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
@@ -57,4 +70,3 @@ jobs:
         with:
           name: LUMI-AI-APK
           path: LUMI-AI.apk
-          
